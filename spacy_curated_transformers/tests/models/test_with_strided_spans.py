@@ -115,13 +115,47 @@ def test_with_strided_spans_averaging():
         [
             [1.0, 1.0],
             [1.0, 1.0],
-            [0.25, 0.25],
-            [0.25, 0.25],
-            [0.25, 0.25],
-            [0.25, 0.25],
+            [0.5, 0.5],
+            [0.5, 0.5],
+            [0.5, 0.5],
+            [0.5, 0.5],
         ],
     )
     ops.xp.testing.assert_array_equal(dX[0].lengths, lengths)
+
+
+@pytest.mark.parametrize("n_pieces", [3, 4, 5, 7, 12])
+@pytest.mark.parametrize("stride", [2, 3, 4])
+def test_overlapping_spans_share_the_gradient(n_pieces, stride):
+    # The outputs of overlapping spans are averaged, so the gradients that the
+    # spans get for a piece must add up to the gradient of that piece.
+    ops = get_current_ops()
+    window = 4
+    span_gradients = []
+
+    def forward(model: Model, X: List[Floats2d], is_train: bool):
+        def backprop(dY):
+            span_gradients.extend(dY_span[0].copy() for dY_span in dY)
+            return [dY_span[0] for dY_span in dY]
+
+        output = TransformerModelOutput(
+            outputs=[[x.copy()] for x in X], last_layer_only=True
+        )
+        return output, backprop
+
+    model = with_strided_spans(
+        Model("record_gradients", forward), stride=stride, window=window
+    )
+    lengths = ops.asarray1i([1] * n_pieces)
+    _, backprop = model([Ragged(ops.alloc2f(n_pieces, 2), lengths)], is_train=True)
+
+    dY = ops.asarray2f([[i + 1.0, -i] for i in range(n_pieces)])
+    backprop([[Ragged(dY.copy(), lengths)]])
+
+    total = ops.alloc2f(n_pieces, 2)
+    for i, gradient in enumerate(span_gradients):
+        total[i * stride : i * stride + len(gradient)] += gradient
+    ops.xp.testing.assert_array_equal(total, dY)
 
 
 def test_incorrect_strides_are_rejected():
