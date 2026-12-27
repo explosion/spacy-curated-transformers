@@ -241,8 +241,9 @@ def _average_arrays(array1, array2):
 
 
 def _normalize_gradients(array1, array2):
+    # The spans that _ragged_to_strided_arrays returns are slices of one array,
+    # so both arguments are the same memory: scaling one of them scales both.
     array1 *= 0.5
-    array2 *= 0.5
 
 
 def _ragged_to_strided_arrays(
