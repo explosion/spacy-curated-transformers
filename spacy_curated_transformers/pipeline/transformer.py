@@ -426,7 +426,7 @@ class CuratedTransformer(TrainablePipe):
             for i in range(len(d_outputs)):
                 for j in range(len(d_outputs[i])):
                     cum_loss += (d_outputs[i][j].data ** 2).sum()
-            losses[self.name] = float(cum_loss)
+            losses[self.name] = float(cum_loss.sum())
 
         def backprop(
             one_d_outputs: List[List[Ragged]], outputs_to_backprop: Tuple[int, ...]

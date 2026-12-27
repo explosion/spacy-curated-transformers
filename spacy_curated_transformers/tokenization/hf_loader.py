@@ -85,7 +85,11 @@ def _convert_byte_bpe_encoder(
     serialized = tokenizer.backend_tokenizer.to_str(True)  # type: ignore
     deserialized = json.loads(serialized)
     vocab_merges = deserialized["model"]
-    merges = [tuple(merge.split(" ")) for merge in vocab_merges["merges"]]
+    # tokenizers < 0.20 serializes a merge as "a b", later versions as ["a", "b"].
+    merges = [
+        tuple(merge.split(" ") if isinstance(merge, str) else merge)
+        for merge in vocab_merges["merges"]
+    ]
     model.attrs["byte_bpe_processor"] = ByteBPEProcessor(vocab_merges["vocab"], merges)
     model.attrs["bos_piece"] = tokenizer.bos_token  # type: ignore
     model.attrs["eos_piece"] = tokenizer.eos_token  # type: ignore

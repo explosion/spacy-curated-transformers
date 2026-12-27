@@ -58,7 +58,7 @@ def gradual_transformer_unfreezing_all_pipes(
 
 
 def create_gradual_transformer_unfreezing(
-    target_pipes: Dict[str, int]
+    target_pipes: Dict[str, int],
 ) -> Callable[[Language, Dict[str, Any]], None]:
     """Construct a callback that can be used to gradually unfreeze the
     weights of one or more Transformer components during training. This
@@ -84,5 +84,4 @@ def create_gradual_transformer_unfreezing(
         return partial(
             gradual_transformer_unfreezing_per_pipe,
             freeze_params=target_pipes,
-            last_unfreeze_step=max(target_pipes.values()),
         )
