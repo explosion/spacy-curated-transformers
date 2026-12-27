@@ -84,5 +84,4 @@ def create_gradual_transformer_unfreezing(
         return partial(
             gradual_transformer_unfreezing_per_pipe,
             freeze_params=target_pipes,
-            last_unfreeze_step=max(target_pipes.values()),
         )

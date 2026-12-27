@@ -779,3 +779,13 @@ def _assert_doc_model_output_equal(doc1: Doc, doc2: Doc):
         ops = get_array_ops(layer1.dataXd)
         ops.xp.testing.assert_allclose(layer1.dataXd, layer2.dataXd)
         ops.xp.testing.assert_array_equal(layer1.lengths, layer2.lengths)
+
+
+@pytest.mark.parametrize("target_pipes", [{"*": 3}, {"transformer": 3}])
+def test_gradual_transformer_unfreezing_targets(target_pipes):
+    config = Config().from_str(cfg_string_last_layer_listener, interpolate=False)
+    nlp = util.load_model_from_config(config, auto_fill=True, validate=True)
+    callback = create_gradual_transformer_unfreezing(target_pipes)
+    for step in range(6):
+        callback(nlp, {"step": step, "epoch": 0})
+        assert nlp.get_pipe("transformer").frozen == (step < 3)
