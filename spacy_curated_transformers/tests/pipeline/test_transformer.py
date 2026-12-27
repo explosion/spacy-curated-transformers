@@ -533,9 +533,7 @@ def test_transformer_pipe_outputs():
         _assert_doc_model_output_equal(doc, doc_deserialized)
 
 
-cfg_string_gradual_unfreezing = (
-    cfg_string_last_layer_listener
-    + """
+cfg_string_gradual_unfreezing = cfg_string_last_layer_listener + """
     [corpora]
 
     [corpora.train]
@@ -571,7 +569,6 @@ cfg_string_gradual_unfreezing = (
     size = 1
     buffer = 256
 """
-)
 
 
 @pytest.mark.slow

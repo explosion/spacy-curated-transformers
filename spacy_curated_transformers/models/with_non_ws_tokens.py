@@ -52,7 +52,7 @@ class Alignment:
 
 
 def with_non_ws_tokens(
-    layer: Model[Tok2PiecesInT, WsTokenAdapterOutT]
+    layer: Model[Tok2PiecesInT, WsTokenAdapterOutT],
 ) -> WsTokenAdapterModelT:
     """Removes non-whitespace tokens from the input before
     passing it to the inner model."""
